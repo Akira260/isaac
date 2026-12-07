@@ -490,6 +490,29 @@
     .splash-update-text { margin-bottom: 10px; }
     .splash-divider { margin-bottom: 8px; }
     .splash-btn { width: auto; padding: 6px 20px; font-size: 13px; }
+    /* ---- 存档导入引导卡片 ---- */
+    .import-guide {
+      margin: 12px auto 0; max-width: 640px; text-align: left;
+      background: linear-gradient(135deg, #0f2a21, #14201c); border: 1px solid #1f6f54;
+      border-radius: 12px; padding: 12px 14px;
+    }
+    .ig-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .ig-title { font-size: 14px; font-weight: 700; color: #6ee7b7; line-height: 1.4; }
+    .ig-title small { display: block; font-weight: 400; color: #9ca3af; font-size: 12px; margin-top: 2px; }
+    .ig-new { background: #ef4444; color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 4px; margin-right: 6px; vertical-align: 1px; }
+    .ig-btn {
+      background: #10b981; color: #fff; border: none; border-radius: 8px; padding: 9px 18px;
+      font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .ig-btn:hover { background: #059669; }
+    .ig-btn.pulse { animation: igPulse 1.8s infinite; }
+    @keyframes igPulse { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,.7); } 70% { box-shadow: 0 0 0 10px rgba(16,185,129,0); } 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); } }
+    .ig-details { margin-top: 8px; font-size: 12px; color: #9ca3af; }
+    .ig-details summary { cursor: pointer; color: #86efac; }
+    .ig-details ol { margin: 6px 0 0 18px; line-height: 1.7; }
+    .ig-path { display: inline-block; background: #0b1511; border: 1px solid #1f3a2e; border-radius: 4px; padding: 0 6px; color: #d1fae5; word-break: break-all; }
+    .ig-copy { background: none; border: 1px solid #1f6f54; color: #86efac; border-radius: 4px; font-size: 11px; padding: 0 6px; cursor: pointer; margin-left: 4px; }
+    .ig-warn { color: #fbbf24; }
   </style>
 </head>
 <body>
@@ -506,7 +529,7 @@
     <div class="splash-divider"></div>
     <div class="splash-update-title">📌 更新公告（2026-12）</div>
     <div class="splash-text splash-update-text">
-      • 导入 .dat 游戏存档：改用游戏内部成就位图判定，更准确<br>
+      • <b style="color:#6ee7b7">🆕 新功能：一键读取游戏存档</b>，自动勾选已解锁项目（页头绿色卡片，<a href="#importGuide" style="color:#6ee7b7" onclick="window._closeSplash(); document.getElementById('igBtn').focus();">点此前往</a>）<br>
       • 顶部面板精简：“超级喷射 / 超级蘑菇”进度条改为页头两枚小标签，吸顶面板更紧凑<br>
       • 数据安全加固：导入前自动留一份，底部新增“撤销上次导入”；损坏/截断的存档与无效 JSON 会被拒绝，不再覆盖你的进度<br>
       • 你原有的勾选进度不受影响，无需任何操作
@@ -530,7 +553,28 @@
     <div class="special-chips">
       <span class="chip" id="megaBlastChip" title="超级喷射：全部非堕化角色获得超级撒旦标记">🔥 超级喷射 <b id="megaBlastText">0/17</b></span>
       <span class="chip" id="megaMushChip" title="超级蘑菇：全部非堕化角色获得全部困难通关标记">🍄 超级蘑菇 <b id="megaMushText">0/17</b></span>
-      <span class="chip-hint">导入 .dat 存档后更新</span>
+    </div>
+    <div class="import-guide" id="importGuide">
+      <div class="ig-head">
+        <div class="ig-title"><span class="ig-new">NEW</span>一键读取游戏存档，自动勾选已解锁项目
+          <small>读取 .dat 后会自动识别角色通关印记、成就、挑战，并更新上面的超级喷射 / 超级蘑菇进度</small>
+        </div>
+        <button class="ig-btn pulse" id="igBtn" onclick="pickSaveFile()">🎮 选择游戏存档</button>
+      </div>
+      <details class="ig-details">
+        <summary>存档文件在哪里？（点开查看）</summary>
+        <ol>
+          <li><b>Steam 版（实时存档，推荐）：</b><br>
+            <span class="ig-path" id="igPath1">Steam安装目录\userdata\你的数字ID\250900\remote\</span>
+            <button class="ig-copy" onclick="copyIgPath('igPath1', this)">复制</button><br>
+            选 <span class="ig-path">rep+persistentgamedata1.dat</span>（1 / 2 / 3 对应游戏里的 3 个存档槽）</li>
+          <li><b>备份存档（可能不是最新）：</b><br>
+            <span class="ig-path" id="igPath2">文档\My Games\Binding of Isaac Repentance+\save_backups\</span>
+            <button class="ig-copy" onclick="copyIgPath('igPath2', this)">复制</button><br>
+            文件名形如 <span class="ig-path">20250929.rep+persistentgamedata1.dat</span>，是按日期留的备份，进度停在备份那天</li>
+          <li class="ig-warn">不要选 <b>gamestate</b>（进行中的对局）或 <b>rep_</b> 开头的旧版文件；在文件选择框地址栏粘贴上面的路径即可跳转。</li>
+        </ol>
+      </details>
     </div>
   </header>
 
@@ -1325,7 +1369,15 @@
     // ---------- 从游戏存档 (.dat) 自动识别进度 ----------
     // 字节偏移/校验算法核对自两个独立开源实现 (Demorck/Isaac-save-manager,
     // DanielG3/isaac-save-edit-steam-achievements)，结果一致。
-    const SAVE_HEADER = [0x49,0x53,0x41,0x41,0x43,0x4e,0x47,0x53,0x41,0x56,0x45,0x30,0x39,0x52,0x20];
+    const SAVE_HEADER = [0x49,0x53,0x41,0x41,0x43,0x4e,0x47,0x53,0x41,0x56,0x45,0x30,0x39,0x52,0x20]; // 旧版 09R 文件头（仅用于长度基准）
+    // 文件头：ISAACNGSAVE + 版本号(09 / 10) + R。旧版 Repentance 为 09，Repentance+ 新存档为 10
+    function isSaveHeader(d) {
+      const prefix = [0x49,0x53,0x41,0x41,0x43,0x4e,0x47,0x53,0x41,0x56,0x45];
+      if (!d || d.length < 14) return false;
+      for (let i = 0; i < prefix.length; i++) if (d[i] !== prefix[i]) return false;
+      const ver = String.fromCharCode(d[11], d[12]);
+      return (ver === '09' || ver === '10') && d[13] === 0x52;
+    }
     const SAVE_SECTION_OFFSET = 0x14;
     const SAVE_ENTRY_LENS = [1,4,4,1,1,1,1,4,4,1,546];
     const SAVE_NUM_CHALLENGES = 45;
@@ -1347,17 +1399,15 @@
       if (data.length < SAVE_SECTION_OFFSET + 12) {
         return { valid: false, error: '存档文件太小，已损坏或不完整，未做任何改动。' };
       }
-      for (let i = 0; i < SAVE_HEADER.length; i++) {
-        if (data[i] !== SAVE_HEADER[i]) {
-          return { valid: false, error: '不是有效的以撒存档文件（文件头不匹配），请确认选择的是 persistentgamedata[1-3].dat' };
-        }
+      if (!isSaveHeader(data)) {
+        return { valid: false, error: '不是有效的以撒存档文件（文件头不匹配），请确认选择的是 rep+persistentgamedata[1-3].dat' };
       }
       let offset = SAVE_SECTION_OFFSET;
       const sectionData = new Array(3);
       const sectionOffsets = new Array(SAVE_ENTRY_LENS.length).fill(0);
       for (let i = 0; i < SAVE_ENTRY_LENS.length; i++) {
         if (offset + 12 > data.length) {
-          return { valid: false, error: '存档文件被截断（结构不完整），为避免覆盖你的进度已取消导入。' };
+          return { valid: false, error: '存档文件结构不完整（可能是被截断、损坏，或是还没玩过的空存档槽），为避免覆盖你的进度已取消导入。' };
         }
         for (let j = 0; j < 3; j++) {
           sectionData[j] = data[offset] | (data[offset+1]<<8) | (data[offset+2]<<16) | (data[offset+3]<<24);
@@ -1369,7 +1419,7 @@
         }
         offset += sectionData[2] * SAVE_ENTRY_LENS[i];
         if (offset > data.length) {
-          return { valid: false, error: '存档文件被截断（数据不完整），为避免覆盖你的进度已取消导入。' };
+          return { valid: false, error: '存档文件结构不完整（可能是被截断、损坏，或是还没玩过的空存档槽），为避免覆盖你的进度已取消导入。' };
         }
       }
       return { valid: true, data, sectionOffsets };
@@ -1626,39 +1676,89 @@
     }
 
     // 统一导入入口：自动判断是存档 (.dat) 还是进度备份 (.json)，分别处理
-    window.importAny = function(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
+    function describeFile(file) {
+      if (!file) return '';
+      let t = '文件：' + file.name + '\n';
+      if (file.lastModified) t += '存档修改时间：' + new Date(file.lastModified).toLocaleString() + '\n';
+      if (/^\d{8}\./.test(file.name)) t += '⚠ 这看起来是按日期留的备份存档，进度可能不是最新的。\n';
+      return t;
+    }
+
+    // 处理一个已选中的文件：自动判断是存档 (.dat) 还是进度备份 (.json)
+    function processImportFile(file, done) {
+      if (/gamestate/i.test(file.name)) {
+        alert('这是“进行中的对局”文件（gamestate），不含解锁进度。请选择 rep+persistentgamedata1.dat（1/2/3 为存档槽）。');
+        if (done) done();
+        return;
+      }
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = function (e) {
         const buf = e.target.result;
         const bytes = new Uint8Array(buf.slice(0, SAVE_HEADER.length));
-        let isSave = true;
-        for (let i = 0; i < SAVE_HEADER.length; i++) {
-          if (bytes[i] !== SAVE_HEADER[i]) { isSave = false; break; }
-        }
+        const isSave = isSaveHeader(bytes);
         if (isSave) {
-          handleSaveImport(buf);
+          handleSaveImport(buf, file);
         } else {
           handleJsonImport(buf);
         }
-        event.target.value = '';
+        if (done) done();
       };
-      reader.onerror = function() {
+      reader.onerror = function () {
         alert('文件读取失败: ' + reader.error);
-        event.target.value = '';
+        if (done) done();
       };
       reader.readAsArrayBuffer(file);
+    }
+
+    // 兜底入口：传统文件选择框（所有浏览器可用）
+    window.importAny = function (event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      processImportFile(file, function () { event.target.value = ''; });
     };
 
-    function handleSaveImport(buf) {
+    // 引导按钮：Chromium 系浏览器用带“记住上次目录”的选择器，失败/不支持则回退到传统选择框
+    window.pickSaveFile = async function () {
+      try { localStorage.setItem(STORAGE_KEY + "guide_seen", "1"); } catch (e) {}
+      const btn = document.getElementById('igBtn');
+      if (btn) btn.classList.remove('pulse');
+      if (window.showOpenFilePicker) {
+        try {
+          const handles = await window.showOpenFilePicker({
+            id: 'isaac-save',          // 浏览器会记住上次打开的文件夹，下次直接定位
+            startIn: 'documents',
+            multiple: false,
+            types: [{ description: '以撒存档 (.dat) / 进度备份 (.json)', accept: { 'application/octet-stream': ['.dat'], 'application/json': ['.json'] } }]
+          });
+          const file = await handles[0].getFile();
+          processImportFile(file);
+          return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return; // 用户取消
+          // 其它错误（权限/不支持）→ 回退手动选择
+        }
+      }
+      document.getElementById('importFileInput').click();
+    };
+
+    window.copyIgPath = function (id, btn) {
+      const text = document.getElementById(id).textContent;
+      const done = function () { btn.textContent = '已复制'; setTimeout(function () { btn.textContent = '复制'; }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { prompt('请手动复制路径：', text); });
+      } else {
+        prompt('请手动复制路径：', text);
+      }
+    };
+
+    function handleSaveImport(buf, file) {
       const res = readSaveFile(buf);
       if (!res.valid) {
         alert(res.error);
         return;
       }
       const challenges = getChallenges(res.data, res.sectionOffsets);
-      if (!confirm(`检测到以撒存档文件，识别到已完成 ${challenges.size} / 45 个挑战。\n将据此覆盖「挑战关卡」以及「普通/堕化角色」分组的勾选状态，确认继续吗？`)) {
+      if (!confirm(`检测到以撒存档文件，识别到已完成 ${challenges.size} / 45 个挑战。\n${describeFile(file)}将据此覆盖「挑战关卡」以及「普通/堕化角色」分组的勾选状态，确认继续吗？`)) {
         return;
       }
 
@@ -1775,6 +1875,7 @@
       renderSpecialProgress();
       checkAndShowSplash(); // 数据加载渲染后独立执行检测
       updateUndoBtn();
+      try { if (localStorage.getItem(STORAGE_KEY + "guide_seen")) document.getElementById('igBtn').classList.remove('pulse'); } catch (e) {}
     };
   })();
 </script>
