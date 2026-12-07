@@ -70,33 +70,31 @@
     }
     .dashboard {
       position: sticky;
-      top: 10px;
+      top: 8px;
       z-index: 100;
       background-color: var(--container-bg);
       border: 1px solid #242428;
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
-      margin-bottom: 25px;
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+      margin-bottom: 18px;
     }
-    .progress-container {
-      margin-bottom: 14px;
-    }
-    .progress-label {
+    .dash-top {
       display: flex;
       justify-content: space-between;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
     .progress-bar {
       background-color: #1e1e24;
       border-radius: 20px;
-      height: 18px;
+      height: 10px;
       width: 100%;
       overflow: hidden;
       position: relative;
       border: 1px solid #2e2e36;
+      margin-bottom: 10px;
     }
     .progress-fill {
       background: linear-gradient(90deg, #10b981, #059669);
@@ -465,25 +463,43 @@
       background-color: #059669;
       transform: translateY(-1px);
     }
+    /* ---- 精简后的顶部面板 ---- */
+    .legend { margin-top: 8px; padding: 4px 10px; gap: 14px; }
+    .special-chips { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chip {
+      --p: 0%;
+      font-size: 12px; color: #d1d5db; padding: 3px 10px; border-radius: 999px;
+      border: 1px solid #2e2e36; cursor: help;
+      background: linear-gradient(90deg, rgba(16,185,129,.35) var(--p), #1a1a1f var(--p));
+    }
+    .chip b { color: #6ee7b7; margin-left: 2px; }
+    .chip-hint { font-size: 11px; color: #6b6b75; }
+    .io-btn-undo { background-color: #1e1b2e; color: #c4b5fd; border-color: #3b3560; }
+    .io-btn-undo:hover { background-color: #3b3560; }
+    @media (max-width: 600px) {
+      .dashboard { padding: 8px 10px; top: 4px; }
+      .tab-btn { padding: 5px 10px; font-size: 13px; }
+      .filter-btn { padding: 5px 10px; font-size: 12px; }
+      .controls-row { gap: 6px; margin-top: 8px; }
+    }
   </style>
 </head>
 <body>
 
-<!-- 新增：开屏提示 HTML 结构 (默认隐藏) -->
+<!-- 开屏提示 / 更新公告（只显示一次，按 SPLASH_KEY 版本号控制） -->
 <div id="splashOverlay" class="splash-overlay" style="display: none;">
   <div class="splash-content">
     <div class="splash-title">⚠ 注意!</div>
     <div class="splash-text">
-      请复制到自己的常用浏览器使用，
-      由于本工具数据存储在浏览器的本地缓存（LocalStorage）中，
-      清除浏览器缓存或使用隐私无痕模式会导致勾选的进度丢失，请谨慎清理。选择"知道了"关闭界面。
+      本工具的进度保存在浏览器本地缓存（LocalStorage）中。请用自己常用的浏览器打开；清除缓存或使用无痕模式会丢失勾选进度，建议定期点底部“导出进度”备份。
     </div>
     <div class="splash-divider"></div>
-    <div class="splash-update-title">📌 本次更新内容</div>
+    <div class="splash-update-title">📌 更新公告（2026-12）</div>
     <div class="splash-text splash-update-text">
-      • 新增「挑战关卡」清单，收录全部45个挑战，按编号顺序排列，并标注红/黄/白三档优先级<br>
-      • 新增「导出进度」「导入进度」功能，可将勾选记录导出为文件备份，更换设备或清除缓存前建议先导出保存<br>
-      • 挑战关卡新增 🔗 跳转按钮，点击可直接打开该挑战对应的wiki详情页
+      • 导入 .dat 游戏存档：改用游戏内部成就位图判定，更准确<br>
+      • 顶部面板精简：“超级喷射 / 超级蘑菇”进度条改为页头两枚小标签，吸顶面板更紧凑<br>
+      • 数据安全加固：导入前自动留一份，底部新增“撤销上次导入”；损坏/截断的存档与无效 JSON 会被拒绝，不再覆盖你的进度<br>
+      • 你原有的勾选进度不受影响，无需任何操作
     </div>
     <button class="splash-btn" onclick="window._closeSplash()">知道了</button>
   </div>
@@ -498,34 +514,37 @@
   <header>
     <h1>以撒的结合：忏悔 - 通关解锁全角色清单</h1>
     <div class="subtitle">优先条目永远置顶 · 普通模式与堕化模式高价值成就追踪</div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background-color: var(--priority-border);"></div><span>🔴 优先</span></div>
+      <div class="legend-item"><div class="legend-dot" style="background-color: var(--normal-border);"></div><span>🟡 推荐</span></div>
+      <div class="legend-item"><div class="legend-dot" style="background-color: var(--low-border);"></div><span>⚪ 普通</span></div>
+    </div>
+    <div class="special-chips">
+      <span class="chip" id="megaBlastChip" title="超级喷射：全部非堕化角色获得超级撒旦标记">🔥 超级喷射 <b id="megaBlastText">0/17</b></span>
+      <span class="chip" id="megaMushChip" title="超级蘑菇：全部非堕化角色获得全部困难通关标记">🍄 超级蘑菇 <b id="megaMushText">0/17</b></span>
+      <span class="chip-hint">导入 .dat 存档后更新</span>
+    </div>
   </header>
 
   <div class="dashboard">
-    <div class="progress-container">
-      <div class="progress-label">
-        <span id="groupProgressLabel">总完成进度 (普通角色)</span>
-        <span id="progressText">0 / 0 (0%)</span>
-      </div>
-      <div class="progress-bar">
-        <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
-      </div>
+    <div class="dash-top">
+      <span id="groupProgressLabel">总完成进度 (普通角色)</span>
+      <span id="progressText">0 / 0 (0%)</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
     </div>
     <div class="controls-row">
       <div class="tabs">
-        <button class="tab-btn active" id="tab-normal" onclick="switchGroup('normal')">普通角色 (表形态)</button>
-        <button class="tab-btn" id="tab-tainted" onclick="switchGroup('tainted')">堕化角色 (里形态)</button>
+        <button class="tab-btn active" id="tab-normal" onclick="switchGroup('normal')">普通角色</button>
+        <button class="tab-btn" id="tab-tainted" onclick="switchGroup('tainted')">堕化角色</button>
         <button class="tab-btn" id="tab-challenges" onclick="switchGroup('challenges')">挑战关卡</button>
       </div>
       <div class="filters">
         <button class="filter-btn active" id="filter-all" onclick="setFilter('all')">全部</button>
         <button class="filter-btn" id="filter-active" onclick="setFilter('active')">未完成</button>
-        <button class="filter-btn" id="filter-priority" onclick="setFilter('priority')">仅看优先 🔴</button>
+        <button class="filter-btn" id="filter-priority" onclick="setFilter('priority')">仅优先 🔴</button>
       </div>
-    </div>
-    <div class="legend">
-      <div class="legend-item"><div class="legend-dot" style="background-color: var(--priority-border);"></div><span>🔴 优先解锁 (始终在上)</span></div>
-      <div class="legend-item"><div class="legend-dot" style="background-color: var(--normal-border);"></div><span>🟡 推荐解锁</span></div>
-      <div class="legend-item"><div class="legend-dot" style="background-color: var(--low-border);"></div><span>⚪ 普通</span></div>
     </div>
   </div>
 
@@ -535,10 +554,12 @@
     <div class="io-row">
       <button class="io-btn" onclick="exportProgress()">💾 导出进度</button>
       <button class="io-btn" onclick="document.getElementById('importFileInput').click()">📂 导入进度</button>
-      <input type="file" id="importFileInput" accept="application/json,.json" style="display:none" onchange="importProgress(event)">
+      <input type="file" id="importFileInput" accept=".json,.dat,application/json" style="display:none" onchange="importAny(event)">
+    </div>
+    <div class="io-row">
+      <button class="io-btn io-btn-undo" id="undoImportBtn" style="display:none" onclick="undoLastImport()">↩ 撤销上次导入</button>
     </div>
     <button class="reset-btn" onclick="clearAllProgress()">⚠️ 清空当前分组的所有勾选进度</button>
-  </footer>
 </div>
 
 <script>
@@ -549,18 +570,18 @@
         {
           "character": "以撒 (Isaac)",
           "items": [
-            { "condition": "撒旦", "unlock": "妈妈的菜刀 (Mom's Knife)", "priority": true, "id": "norm_0_0" },
+            { "condition": "撒旦", "unlock": "妈妈的菜刀", "priority": true, "id": "norm_0_0" },
             { "condition": "精神错乱", "unlock": "无限面骰", "priority": true, "id": "norm_0_1" },
-            { "condition": "???", "unlock": "二十面骰 (D20)", "priority": false, "id": "norm_0_2" },
-            { "condition": "羔羊", "unlock": "寻人启事 [非道具]", "priority": false, "id": "norm_0_3" },
+            { "condition": "???", "unlock": "二十面骰", "priority": false, "id": "norm_0_2" },
+            { "condition": "羔羊", "unlock": "寻人启事", "priority": false, "id": "norm_0_3" },
             { "condition": "祸兽", "unlock": "选择？", "priority": false, "id": "norm_0_4" },
-            { "condition": "普通贪婪", "unlock": "小箱子 [非道具]", "priority": false, "id": "norm_0_5" }
+            { "condition": "普通贪婪", "unlock": "小箱子", "priority": false, "id": "norm_0_5" }
           ]
         },
         {
           "character": "抹大拉 (Magdalene)",
           "items": [
-            { "condition": "精神错乱", "unlock": "圣餐 (Eucharist)", "priority": true, "id": "norm_1_0" },
+            { "condition": "精神错乱", "unlock": "圣餐", "priority": true, "id": "norm_1_0" },
             { "condition": "头目车轮战", "unlock": "抹大拉的蝴蝶结", "priority": false, "id": "norm_1_1" },
             { "condition": "死寂", "unlock": "纯洁", "priority": false, "id": "norm_1_2" },
             { "condition": "以撒", "unlock": "圣遗物", "priority": false, "id": "norm_1_3" },
@@ -593,7 +614,7 @@
         {
           "character": "小蓝人 (???)",
           "items": [
-            { "condition": "以撒", "unlock": "六面骰 (D6)", "priority": true, "id": "norm_4_0" },
+            { "condition": "以撒", "unlock": "六面骰", "priority": true, "id": "norm_4_0" },
             { "condition": "母亲", "unlock": "永恒六面骰", "priority": true, "id": "norm_4_1" },
             { "condition": "撒旦", "unlock": "遗忘药", "priority": false, "id": "norm_4_2" },
             { "condition": "???", "unlock": "宿命", "priority": false, "id": "norm_4_3" }
@@ -638,7 +659,7 @@
             { "condition": "精神错乱", "unlock": "复杂性骨折", "priority": false, "id": "norm_8_0" },
             { "condition": "以撒", "unlock": "拉撒路的绷带", "priority": false, "id": "norm_8_1" },
             { "condition": "???", "unlock": "商店积分", "priority": false, "id": "norm_8_3" },
-            { "condition": "羔羊", "unlock": "潘多拉魔盒 [非道具]", "priority": false, "id": "norm_8_4" },
+            { "condition": "羔羊", "unlock": "潘多拉魔盒", "priority": false, "id": "norm_8_4" },
             { "condition": "祸兽", "unlock": "灵魂出窍", "priority": false, "id": "norm_8_5" },
             { "condition": "死寂", "unlock": "空容器", "priority": false, "id": "norm_8_6" }
           ]
@@ -691,7 +712,7 @@
             { "condition": "死寂", "unlock": "一枚硬币", "priority": false, "id": "norm_12_1" },
             { "condition": "以撒", "unlock": "木制硬币", "priority": false, "id": "norm_12_2" },
             { "condition": "???", "unlock": "深口袋", "priority": false, "id": "norm_12_3" },
-            { "condition": "超级撒旦", "unlock": "上吊绳宝宝 [非道具]", "priority": false, "id": "norm_12_4" },
+            { "condition": "超级撒旦", "unlock": "上吊绳宝宝", "priority": false, "id": "norm_12_4" },
             { "condition": "普通贪婪", "unlock": "贪婪的肋骨", "priority": false, "id": "norm_12_6" }
           ]
         },
@@ -748,7 +769,7 @@
             { "condition": "精神错乱", "unlock": "计数二十面骰 (红骰子)", "priority": true, "id": "taint_0_0" },
             { "condition": "母亲", "unlock": "骰子袋", "priority": true, "id": "taint_0_1" },
             { "condition": "头目/死寂", "unlock": "以撒的魂石", "priority": true, "id": "taint_0_2" },
-            { "condition": "超级撒旦", "unlock": "大箱子 [非道具]", "priority": false, "id": "taint_0_3" },
+            { "condition": "超级撒旦", "unlock": "大箱子", "priority": false, "id": "taint_0_3" },
             { "condition": "祸兽", "unlock": "错误王冠", "priority": true, "id": "taint_0_4" },
             { "condition": "困难贪婪", "unlock": "星星？卡牌", "priority": false, "id": "taint_0_5" }
           ]
@@ -778,7 +799,7 @@
             { "condition": "精神错乱", "unlock": "暗仪刺刀", "priority": true, "id": "taint_3_1" },
             { "condition": "祸兽", "unlock": "血色羁绊", "priority": true, "id": "taint_3_2" },
             { "condition": "以撒/撒旦/???/羔羊", "unlock": "你的灵魂", "priority": false, "id": "taint_3_3" },
-            { "condition": "超级撒旦", "unlock": "黑福袋 [非道具]", "priority": false, "id": "taint_3_4" }
+            { "condition": "超级撒旦", "unlock": "黑福袋", "priority": false, "id": "taint_3_4" }
           ]
         },
         {
@@ -802,7 +823,7 @@
           "character": "堕化参孙 (Tainted Samson)",
           "items": [
             { "condition": "以撒/撒旦/???/羔羊", "unlock": "纹身贴", "priority": false, "id": "taint_6_0" },
-            { "condition": "超级撒旦", "unlock": "夹娃娃机 [非道具]", "priority": false, "id": "taint_6_1" },
+            { "condition": "超级撒旦", "unlock": "夹娃娃机", "priority": false, "id": "taint_6_1" },
             { "condition": "祸兽", "unlock": "祸兽相关", "priority": false, "id": "taint_6_2" }
           ]
         },
@@ -816,10 +837,11 @@
         {
           "character": "堕化拉撒路 (Tainted Lazarus)",
           "items": [
-            { "condition": "精神错乱", "unlock": "生死逆转 (Flip)", "priority": true, "id": "taint_8_0" },
+            { "condition": "精神错乱", "unlock": "生死逆转", "priority": true, "id": "taint_8_0" },
             { "condition": "以撒/撒旦/???/羔羊", "unlock": "破损的口袋", "priority": false, "id": "taint_8_1" },
-            { "condition": "超级撒旦", "unlock": "木箱子 [非道具]", "priority": false, "id": "taint_8_2" },
-            { "condition": "祸兽", "unlock": "救恩", "priority": false, "id": "taint_8_3" }
+            { "condition": "超级撒旦", "unlock": "木箱子", "priority": false, "id": "taint_8_2" },
+            { "condition": "祸兽", "unlock": "救恩", "priority": false, "id": "taint_8_3" },
+            { "condition": "困难贪婪", "unlock": "审判？卡牌", "priority": true, "id": "taint_8_4" }
           ]
         },
         {
@@ -844,7 +866,7 @@
           "character": "堕化莉莉丝 (Tainted Lilith)",
           "items": [
             { "condition": "头目/死寂", "unlock": "莉莉丝的魂石", "priority": false, "id": "taint_11_0" },
-            { "condition": "超级撒旦", "unlock": "愚人金 [非道具]", "priority": false, "id": "taint_11_1" },
+            { "condition": "超级撒旦", "unlock": "愚人金", "priority": false, "id": "taint_11_1" },
             { "condition": "精神错乱", "unlock": "格罗", "priority": false, "id": "taint_11_2" },
             { "condition": "母亲", "unlock": "领养协议书", "priority": false, "id": "taint_11_3" },
             { "condition": "祸兽", "unlock": "作孽双子", "priority": true, "id": "taint_11_4" }
@@ -855,7 +877,7 @@
           "items": [
             { "condition": "头目/死寂", "unlock": "店主的魂石", "priority": false, "id": "taint_12_0" },
             { "condition": "以撒/撒旦/???/羔羊", "unlock": "店主的协议", "priority": false, "id": "taint_12_1" },
-            { "condition": "超级撒旦", "unlock": "金硬币 [非道具]", "priority": false, "id": "taint_12_2" },
+            { "condition": "超级撒旦", "unlock": "金硬币", "priority": false, "id": "taint_12_2" },
             { "condition": "困难贪婪", "unlock": "倒吊人？卡牌", "priority": false, "id": "taint_12_3" }
           ]
         },
@@ -879,7 +901,7 @@
         {
           "character": "堕化伯大尼 (Tainted Bethany)",
           "items": [
-            { "condition": "超级撒旦", "unlock": "忏悔室 [非道具]", "priority": false, "id": "taint_15_0" },
+            { "condition": "超级撒旦", "unlock": "忏悔室", "priority": false, "id": "taint_15_0" },
             { "condition": "母亲", "unlock": "所罗门魔典", "priority": false, "id": "taint_15_1" },
             { "condition": "困难贪婪", "unlock": "教皇？卡牌", "priority": false, "id": "taint_15_2" }
           ]
@@ -887,7 +909,7 @@
         {
           "character": "堕化雅各 (Tainted Jacob)",
           "items": [
-            { "condition": "超级撒旦", "unlock": "金饰品 [非道具]", "priority": false, "id": "taint_16_0" },
+            { "condition": "超级撒旦", "unlock": "金饰品", "priority": false, "id": "taint_16_0" },
             { "condition": "母亲", "unlock": "复得游魂", "priority": false, "id": "taint_16_1" },
             { "condition": "祸兽", "unlock": "小以扫", "priority": false, "id": "taint_16_2" },
             { "condition": "困难贪婪", "unlock": "太阳与月亮卡牌", "priority": false, "id": "taint_16_3" }
@@ -960,22 +982,105 @@
 
     // ---------- 状态 ----------
     const STORAGE_KEY = "isaac_repentance_v3_";
-    const SPLASH_KEY = "isaac_splash_shown_v3"; // 独立的开屏标记键名（v3：新增wiki跳转按钮说明，老用户会再看一次）
+    const SPLASH_KEY = "isaac_splash_shown_v5"; // 独立的开屏标记键名（v5：2026-12 更新公告，老用户会再看一次；不是存档键）
     let currentGroup = 'normal';
     let currentFilter = 'all';
     let savedProgress = {};
+    let specialProgress = { megaBlast: 0, megaMush: 0 };
 
     // ---------- 工具函数 ----------
     function loadProgress() {
+      let rawP = null, rawS = null;
       try {
-        const stored = localStorage.getItem(STORAGE_KEY + "progress");
-        if (stored) savedProgress = JSON.parse(stored);
-      } catch (e) { savedProgress = {}; }
+        rawP = localStorage.getItem(STORAGE_KEY + "progress");
+        rawS = localStorage.getItem(STORAGE_KEY + "special");
+      } catch (e) { return; }
+      if (rawP) {
+        try {
+          const p = JSON.parse(rawP);
+          if (!p || typeof p !== 'object' || Array.isArray(p)) throw new Error('bad');
+          savedProgress = p;
+        } catch (e) {
+          savedProgress = {};
+          // 数据损坏：留一份原文，避免下一次勾选把它覆盖掉
+          try { localStorage.setItem(STORAGE_KEY + "corrupt_backup", rawP); } catch (e2) {}
+        }
+      }
+      if (rawS) {
+        try {
+          const s = JSON.parse(rawS);
+          if (s && typeof s === 'object') specialProgress = { megaBlast: +s.megaBlast || 0, megaMush: +s.megaMush || 0 };
+        } catch (e) { specialProgress = { megaBlast: 0, megaMush: 0 }; }
+      }
+    }
+
+    let storageWarned = false;
+    function safeSet(key, value) {
+      try {
+        localStorage.setItem(key, value);
+        return true;
+      } catch (e) {
+        if (!storageWarned) {
+          storageWarned = true;
+          alert('⚠ 进度无法写入浏览器存储（可能是无痕模式或存储已满），刚才的勾选不会被保留。建议先点“导出进度”备份。');
+        }
+        return false;
+      }
+    }
+
+    function saveSpecialProgress() {
+      safeSet(STORAGE_KEY + "special", JSON.stringify(specialProgress));
+    }
+
+    function renderSpecialProgress() {
+      const total = 17; // 非堕化角色共17个
+      const mb = specialProgress.megaBlast || 0;
+      const mm = specialProgress.megaMush || 0;
+      const setChip = function (chipId, textId, n) {
+        document.getElementById(textId).textContent = n + '/' + total;
+        document.getElementById(chipId).style.setProperty('--p', Math.round(n / total * 100) + '%');
+      };
+      setChip('megaBlastChip', 'megaBlastText', mb);
+      setChip('megaMushChip', 'megaMushText', mm);
     }
 
     function saveProgress() {
-      localStorage.setItem(STORAGE_KEY + "progress", JSON.stringify(savedProgress));
+      safeSet(STORAGE_KEY + "progress", JSON.stringify(savedProgress));
     }
+
+    // ---- 导入前自动快照 / 撤销（新增独立键，不影响原有存档键） ----
+    const BACKUP_KEY = STORAGE_KEY + "backup_before_import";
+    function snapshotBeforeImport() {
+      try {
+        localStorage.setItem(BACKUP_KEY, JSON.stringify({ savedAt: Date.now(), progress: savedProgress, special: specialProgress }));
+      } catch (e) {}
+      updateUndoBtn();
+    }
+    function updateUndoBtn() {
+      const btn = document.getElementById('undoImportBtn');
+      if (!btn) return;
+      let has = false;
+      try { has = !!localStorage.getItem(BACKUP_KEY); } catch (e) {}
+      btn.style.display = has ? '' : 'none';
+    }
+    window.undoLastImport = function () {
+      try {
+        const b = JSON.parse(localStorage.getItem(BACKUP_KEY));
+        if (!b || typeof b.progress !== 'object' || !b.progress) throw new Error('no backup');
+        if (!confirm('恢复到上一次导入之前的进度（' + new Date(b.savedAt).toLocaleString() + '），确认吗？')) return;
+        savedProgress = b.progress;
+        specialProgress = b.special || { megaBlast: 0, megaMush: 0 };
+        saveProgress();
+        saveSpecialProgress();
+        localStorage.removeItem(BACKUP_KEY);
+        updateUndoBtn();
+        renderList();
+        renderSpecialProgress();
+      } catch (e) {
+        alert('没有可恢复的备份。');
+        updateUndoBtn();
+      }
+    };
 
     function escapeHtml(str) {
       return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
@@ -1208,32 +1313,436 @@
       URL.revokeObjectURL(url);
     };
 
-    // 从 JSON 文件导入进度（整体覆盖当前进度）
-    window.importProgress = function(event) {
+    // ---------- 从游戏存档 (.dat) 自动识别进度 ----------
+    // 字节偏移/校验算法核对自两个独立开源实现 (Demorck/Isaac-save-manager,
+    // DanielG3/isaac-save-edit-steam-achievements)，结果一致。
+    const SAVE_HEADER = [0x49,0x53,0x41,0x41,0x43,0x4e,0x47,0x53,0x41,0x56,0x45,0x30,0x39,0x52,0x20];
+    const SAVE_SECTION_OFFSET = 0x14;
+    const SAVE_ENTRY_LENS = [1,4,4,1,1,1,1,4,4,1,546];
+    const SAVE_NUM_CHALLENGES = 45;
+
+    // 12 个角色完结印花标记的下标含义（顺序固定，来自存档结构本身）
+    // 下标含义参考 Demorck/Isaac-save-manager 的 Marks 枚举（与我们自己 diff 实测的
+    // 贪婪=7 完全吻合，死寂实际在8号位——之前用的另一份参考资料把这两个位置搞反了）
+    const MARK = { HEART:0, ISAAC:1, SATAN:2, BOSSRUSH:3, CHEST:4, DARKROOM:5, MEGASATAN:6, GREED:7, HUSH:8, DELIRIUM:9, MOTHER:10, BEAST:11 };
+
+    // 超级喷射(Mega Blast, 成就276) / 超级蘑菇(Mega Mush, 成就547) 进度条用：
+    // 判定单个非堕化角色是否拿到"全部困难通关标记"（不含贪婪，贪婪没有难度区分）
+    const HARD_MARK_KEYS = ['HEART','ISAAC','SATAN','BOSSRUSH','CHEST','DARKROOM','MEGASATAN','HUSH','DELIRIUM','MOTHER','BEAST'];
+    function hasAllHardMarks(marks) {
+      return HARD_MARK_KEYS.every(function (k) { return marks[MARK[k]] >= 2; });
+    }
+
+    function readSaveFile(arrayBuffer) {
+      const data = new Uint8Array(arrayBuffer);
+      if (data.length < SAVE_SECTION_OFFSET + 12) {
+        return { valid: false, error: '存档文件太小，已损坏或不完整，未做任何改动。' };
+      }
+      for (let i = 0; i < SAVE_HEADER.length; i++) {
+        if (data[i] !== SAVE_HEADER[i]) {
+          return { valid: false, error: '不是有效的以撒存档文件（文件头不匹配），请确认选择的是 persistentgamedata[1-3].dat' };
+        }
+      }
+      let offset = SAVE_SECTION_OFFSET;
+      const sectionData = new Array(3);
+      const sectionOffsets = new Array(SAVE_ENTRY_LENS.length).fill(0);
+      for (let i = 0; i < SAVE_ENTRY_LENS.length; i++) {
+        if (offset + 12 > data.length) {
+          return { valid: false, error: '存档文件被截断（结构不完整），为避免覆盖你的进度已取消导入。' };
+        }
+        for (let j = 0; j < 3; j++) {
+          sectionData[j] = data[offset] | (data[offset+1]<<8) | (data[offset+2]<<16) | (data[offset+3]<<24);
+          offset += 4;
+        }
+        sectionOffsets[i] = offset;
+        if (sectionData[2] < 0 || sectionData[2] > 1000000) {
+          return { valid: false, error: '存档文件结构异常（已损坏），为避免覆盖你的进度已取消导入。' };
+        }
+        offset += sectionData[2] * SAVE_ENTRY_LENS[i];
+        if (offset > data.length) {
+          return { valid: false, error: '存档文件被截断（数据不完整），为避免覆盖你的进度已取消导入。' };
+        }
+      }
+      return { valid: true, data, sectionOffsets };
+    }
+
+    function getChallenges(data, sectionOffsets) {
+      const challengeOffset = sectionOffsets[6];
+      const challenges = new Set();
+      for (let id = 1; id <= SAVE_NUM_CHALLENGES; id++) {
+        if (data[challengeOffset + id] === 1) challenges.add(id);
+      }
+      return challenges;
+    }
+
+    // 成就位图：section 0，1 字节一条，下标即成就 ID（1-based，跟挑战一样）
+    function isAchievementUnlocked(data, sectionOffsets, achievementId) {
+      return data[sectionOffsets[0] + achievementId] === 1;
+    }
+
+    // 普通角色 + 堕化角色（不含挑战）全部换成成就位图判定，不再靠 Marks 字节推断。
+    // 成就 ID 来自游戏本体解包出来的 achievements.xml（Derugon/TBoIR-resources），
+    // 每条都用 duiy.txt 提供的英文名核对过、并拿真实存档验证过分布合理。
+    // 13 条/角色解锁条目没有单独成就，保留原来的 Marks 判定。
+    const ACHIEVEMENT_ID_BY_ITEM = {
+      'norm_0_0': 43, // 以撒 (Isaac) | 撒旦 | 妈妈的菜刀
+      'norm_0_1': 282, // 以撒 (Isaac) | 精神错乱 | 无限面骰
+      'norm_0_2': 49, // 以撒 (Isaac) | ??? | 二十面骰
+      'norm_0_4': 441, // 以撒 (Isaac) | 祸兽 | 选择？
+      'norm_1_0': 283, // 抹大拉 (Magdalene) | 精神错乱 | 圣餐
+      'norm_1_1': 109, // 抹大拉 (Magdalene) | 头目车轮战 | 抹大拉的蝴蝶结
+      'norm_1_2': 180, // 抹大拉 (Magdalene) | 死寂 | 纯洁
+      'norm_1_3': 20, // 抹大拉 (Magdalene) | 以撒 | 圣遗物
+      'norm_1_4': 50, // 抹大拉 (Magdalene) | ??? | 凯尔特十字
+      'norm_1_5': 71, // 抹大拉 (Magdalene) | 羔羊 | 抹大拉的信仰
+      'norm_1_6': 443, // 抹大拉 (Magdalene) | 祸兽 | 糖心
+      'norm_1_7': 297, // 抹大拉 (Magdalene) | 困难贪婪 | 平衡符号
+      'norm_2_0': 444, // 该隐 (Cain) | 母亲 | 嗝屁猫的眼睛
+      'norm_2_1': 21, // 该隐 (Cain) | 以撒 | 硬币袋
+      'norm_2_2': 46, // 该隐 (Cain) | 撒旦 | 炸弹袋
+      'norm_2_3': 445, // 该隐 (Cain) | 祸兽 | 一磅肉
+      'norm_2_4': 298, // 该隐 (Cain) | 困难贪婪 | 袋中袋
+      'norm_3_0': 108, // 犹大 (Judas) | 头目车轮战 | 犹大的影子
+      'norm_3_1': 52, // 犹大 (Judas) | 羔羊 | 弯羊角
+      'norm_3_2': 299, // 犹大 (Judas) | 困难贪婪 | 比列之眼
+      'norm_3_3': 77, // 犹大 (Judas) | ??? | 左断手
+      'norm_3_4': 447, // 犹大 (Judas) | 祸兽 | 赎罪
+      'norm_4_0': 29, // 小蓝人 (???) | 以撒 | 六面骰
+      'norm_4_1': 448, // 小蓝人 (???) | 母亲 | 永恒六面骰
+      'norm_4_2': 48, // 小蓝人 (???) | 撒旦 | 遗忘药
+      'norm_4_3': 113, // 小蓝人 (???) | ??? | 宿命
+      'norm_5_0': 288, // 夏娃 (Eve) | 精神错乱 | 钝剃刀片
+      'norm_5_1': 112, // 夏娃 (Eve) | 头目车轮战 | 夏娃的睫毛膏
+      'norm_5_2': 184, // 夏娃 (Eve) | 死寂 | 祭祀之刃
+      'norm_5_3': 248, // 夏娃 (Eve) | 撒旦 | 剃刀片
+      'norm_5_4': 451, // 夏娃 (Eve) | 祸兽 | 破碎的宝珠
+      'norm_6_0': 54, // 参孙 (Samson) | 以撒 | 嗜血
+      'norm_6_1': 452, // 参孙 (Samson) | 母亲 | 嗜血腥风
+      'norm_6_2': 453, // 参孙 (Samson) | 祸兽 | 虚空之心
+      'norm_6_3': 74, // 参孙 (Samson) | 普通贪婪 | 血誓
+      'norm_6_4': 185, // 参孙 (Samson) | 死寂 | 盲目的怒火
+      'norm_6_5': 55, // 参孙 (Samson) | ??? | 染血硬币
+      'norm_7_0': 126, // 阿撒泻勒 (Azazel) | 以撒 | 撒旦圣经
+      'norm_7_1': 128, // 阿撒泻勒 (Azazel) | ??? | 亚巴顿
+      'norm_7_2': 455, // 阿撒泻勒 (Azazel) | 祸兽 | 亚巴顿宝宝
+      'norm_7_4': 9, // 阿撒泻勒 (Azazel) | 头目车轮战 | 钉子
+      'norm_7_5': 186, // 阿撒泻勒 (Azazel) | 死寂 | 虚空之喉
+      'norm_7_6': 454, // 阿撒泻勒 (Azazel) | 母亲 | 恶魔王冠
+      'norm_8_0': 291, // 拉撒路 (Lazarus) | 精神错乱 | 复杂性骨折
+      'norm_8_1': 116, // 拉撒路 (Lazarus) | 以撒 | 拉撒路的绷带
+      'norm_8_3': 118, // 拉撒路 (Lazarus) | ??? | 商店积分
+      'norm_8_5': 457, // 拉撒路 (Lazarus) | 祸兽 | 灵魂出窍
+      'norm_8_6': 187, // 拉撒路 (Lazarus) | 死寂 | 空容器
+      'norm_9_0': 458, // 伊甸 (Eden) | 母亲 | M (M进程)
+      'norm_9_1': 125, // 伊甸 (Eden) | 头目车轮战 | 未定义
+      'norm_9_2': 188, // 伊甸 (Eden) | 死寂 | 伊甸的祝福
+      'norm_9_3': 121, // 伊甸 (Eden) | 以撒 | 空白卡牌
+      'norm_9_4': 122, // 伊甸 (Eden) | 撒旦 | 秘密之书
+      'norm_9_5': 124, // 伊甸 (Eden) | 羔羊 | 神秘的袋子
+      'norm_9_6': 289, // 伊甸 (Eden) | 精神错乱 | 伊甸的灵魂
+      'norm_9_7': 459, // 伊甸 (Eden) | 祸兽 | 百宝罐
+      'norm_9_8': 303, // 伊甸 (Eden) | 困难贪婪 | 节拍器
+      'norm_10_0': 156, // 游魂 (The Lost) | 完成所有困难模式 | 神性
+      'norm_10_1': 133, // 游魂 (The Lost) | 头目车轮战 | 一百面骰
+      'norm_10_2': 129, // 游魂 (The Lost) | 以撒 | 以撒的心脏
+      'norm_10_3': 130, // 游魂 (The Lost) | 撒旦 | 心智
+      'norm_10_4': 131, // 游魂 (The Lost) | ??? | 肉体
+      'norm_10_5': 132, // 游魂 (The Lost) | 羔羊 | 灵魂
+      'norm_10_6': 293, // 游魂 (The Lost) | 精神错乱 | 神圣卡
+      'norm_11_0': 190, // 莉莉丝 (Lilith) | 死寂 | 淫魔
+      'norm_11_1': 218, // 莉莉丝 (Lilith) | 以撒 | 符文袋
+      'norm_11_2': 219, // 莉莉丝 (Lilith) | ??? | 恶魔受胎
+      'norm_11_3': 462, // 莉莉丝 (Lilith) | 母亲 | 嗜血小宠
+      'norm_11_4': 463, // 莉莉丝 (Lilith) | 祸兽 | 剖腹产
+      'norm_11_5': 222, // 莉莉丝 (Lilith) | 头目车轮战 | 圣灵受胎
+      'norm_11_6': 220, // 莉莉丝 (Lilith) | 撒旦 | 蛇蝎之吻
+      'norm_11_7': 221, // 莉莉丝 (Lilith) | 羔羊 | 魅魔
+      'norm_11_8': 292, // 莉莉丝 (Lilith) | 精神错乱 | 安乐死
+      'norm_12_0': 294, // 店主 (Keeper) | 精神错乱 | 弯币
+      'norm_12_5': 464, // 店主 (Keeper) | 母亲 | 店主的胯袋
+      'norm_12_1': 191, // 店主 (Keeper) | 死寂 | 一枚硬币
+      'norm_12_2': 244, // 店主 (Keeper) | 以撒 | 木制硬币
+      'norm_12_3': 238, // 店主 (Keeper) | ??? | 深口袋
+      'norm_12_6': 204, // 店主 (Keeper) | 普通贪婪 | 贪婪的肋骨
+      'norm_13_0': 295, // 亚玻伦 (Apollyon) | 精神错乱 | 虚空
+      'norm_13_1': 318, // 亚玻伦 (Apollyon) | 困难妈心 | 熔炉
+      'norm_13_2': 467, // 亚玻伦 (Apollyon) | 祸兽 | 触手朋友
+      'norm_13_3': 309, // 亚玻伦 (Apollyon) | 普通贪婪 | 黑符文
+      'norm_14_0': 396, // 遗骸 (The Forgotten) | 羔羊 | 脆骨症
+      'norm_14_1': 397, // 遗骸 (The Forgotten) | 头目车轮战 | 离婚协议书
+      'norm_14_2': 392, // 遗骸 (The Forgotten) | 困难妈心 | 骨髓
+      'norm_14_3': 398, // 遗骸 (The Forgotten) | 死寂 | 圣地大便
+      'norm_14_4': 394, // 遗骸 (The Forgotten) | 撒旦 | 尖肋骨
+      'norm_14_5': 395, // 遗骸 (The Forgotten) | ??? | 颌骨
+      'norm_14_6': 401, // 遗骸 (The Forgotten) | 精神错乱 | 亡者之书
+      'norm_15_0': 419, // 伯大尼 (Bethany) | ??? | 神圣硬币
+      'norm_15_1': 470, // 伯大尼 (Bethany) | 母亲 | 终末天启
+      'norm_15_2': 417, // 伯大尼 (Bethany) | 以撒 | 美德之书
+      'norm_15_3': 418, // 伯大尼 (Bethany) | 撒旦 | 灵魂之翁
+      'norm_15_4': 425, // 伯大尼 (Bethany) | 精神错乱 | 伯列恒之星
+      'norm_15_5': 422, // 伯大尼 (Bethany) | 普通贪婪 | 灵魂吊坠
+      'norm_16_0': 429, // 雅各和以扫 (Jacob & Esau) | 以撒 | 天堂的阶梯
+      'norm_16_1': 432, // 雅各和以扫 (Jacob & Esau) | 羔羊 | 达摩克利斯之剑
+      'norm_16_2': 437, // 雅各和以扫 (Jacob & Esau) | 精神错乱 | 背摔
+      'norm_16_4': 433, // 雅各和以扫 (Jacob & Esau) | 头目车轮战 | 谷底石
+      'norm_16_5': 435, // 雅各和以扫 (Jacob & Esau) | 死寂 | 消失的跑胎
+      'norm_16_6': 434, // 雅各和以扫 (Jacob & Esau) | 普通贪婪 | 内在儿童
+      'norm_16_7': 436, // 雅各和以扫 (Jacob & Esau) | 困难贪婪 | 创世纪
+      'norm_16_8': 431, // 雅各和以扫 (Jacob & Esau) | ??? | 长子权
+      'taint_0_0': 584, // 堕化以撒 (Tainted Isaac) | 精神错乱 | 计数二十面骰 (红骰子)
+      'taint_0_1': 549, // 堕化以撒 (Tainted Isaac) | 母亲 | 骰子袋
+      'taint_0_2': 618, // 堕化以撒 (Tainted Isaac) | 头目/死寂 | 以撒的魂石
+      'taint_0_4': 491, // 堕化以撒 (Tainted Isaac) | 祸兽 | 错误王冠
+      'taint_0_5': 541, // 堕化以撒 (Tainted Isaac) | 困难贪婪 | 星星？卡牌
+      'taint_1_0': 602, // 堕化抹大拉 (Tainted Magdalene) | 超级撒旦 | 红桃Q
+      'taint_1_1': 585, // 堕化抹大拉 (Tainted Magdalene) | 精神错乱 | 高凝血
+      'taint_1_2': 551, // 堕化抹大拉 (Tainted Magdalene) | 母亲 | 母亲的吻
+      'taint_1_3': 492, // 堕化抹大拉 (Tainted Magdalene) | 祸兽 | 肚肚软糖
+      'taint_1_4': 530, // 堕化抹大拉 (Tainted Magdalene) | 困难贪婪 | 恋人？卡牌
+      'taint_2_0': 620, // 堕化该隐 (Tainted Cain) | 头目/死寂 | 该隐的魂石
+      'taint_2_1': 552, // 堕化该隐 (Tainted Cain) | 以撒/撒旦/???/羔羊 | 镀金钥匙
+      'taint_2_2': 586, // 堕化该隐 (Tainted Cain) | 精神错乱 | 合成宝袋
+      'taint_3_0': 621, // 堕化犹大 (Tainted Judas) | 头目/死寂 | 犹大的魂石
+      'taint_3_1': 587, // 堕化犹大 (Tainted Judas) | 精神错乱 | 暗仪刺刀
+      'taint_3_2': 494, // 堕化犹大 (Tainted Judas) | 祸兽 | 血色羁绊
+      'taint_3_3': 554, // 堕化犹大 (Tainted Judas) | 以撒/撒旦/???/羔羊 | 你的灵魂
+      'taint_4_0': 495, // 堕化小蓝人 (Tainted ???) | 祸兽 | 虫群
+      'taint_4_1': 528, // 堕化小蓝人 (Tainted ???) | 困难贪婪 | 皇帝？卡牌
+      'taint_5_0': 589, // 堕化夏娃 (Tainted Eve) | 精神错乱 | 圣血吸管
+      'taint_5_1': 623, // 堕化夏娃 (Tainted Eve) | 头目/死寂 | 夏娃的魂石
+      'taint_5_2': 559, // 堕化夏娃 (Tainted Eve) | 母亲 | 小血团
+      'taint_5_3': 496, // 堕化夏娃 (Tainted Eve) | 祸兽 | 心碎
+      'taint_5_4': 527, // 堕化夏娃 (Tainted Eve) | 困难贪婪 | 皇后？卡牌
+      'taint_6_0': 560, // 堕化参孙 (Tainted Samson) | 以撒/撒旦/???/羔羊 | 纹身贴
+      'taint_6_2': 497, // 堕化参孙 (Tainted Samson) | 祸兽 | 祸兽相关
+      'taint_7_0': 625, // 堕化阿撒泻勒 (Tainted Azazel) | 头目/死寂 | 阿撒泻勒的魂石
+      'taint_7_1': 539, // 堕化阿撒泻勒 (Tainted Azazel) | 困难贪婪 | 恶魔？卡牌
+      'taint_8_0': 592, // 堕化拉撒路 (Tainted Lazarus) | 精神错乱 | 生死逆转
+      'taint_8_1': 564, // 堕化拉撒路 (Tainted Lazarus) | 以撒/撒旦/???/羔羊 | 破损的口袋
+      'taint_8_3': 499, // 堕化拉撒路 (Tainted Lazarus) | 祸兽 | 救恩
+      'taint_9_0': 627, // 堕化伊甸 (Tainted Eden) | 头目/死寂 | 伊甸的魂石
+      'taint_9_1': 610, // 堕化伊甸 (Tainted Eden) | 超级撒旦 | 万用牌
+      'taint_9_2': 544, // 堕化伊甸 (Tainted Eden) | 困难贪婪 | 世界？卡牌
+      'taint_10_0': 628, // 堕化游魂 (Tainted Lost) | 头目/死寂 | 游魂的魂石
+      'taint_10_1': 501, // 堕化游魂 (Tainted Lost) | 祸兽 | 十字圣球
+      'taint_10_2': 568, // 堕化游魂 (Tainted Lost) | 以撒/撒旦/???/羔羊 | 儿童涂鸦
+      'taint_10_3': 569, // 堕化游魂 (Tainted Lost) | 母亲 | 水晶钥匙
+      'taint_10_4': 524, // 堕化游魂 (Tainted Lost) | 困难贪婪 | 0-愚者？卡牌
+      'taint_11_0': 629, // 堕化莉莉丝 (Tainted Lilith) | 头目/死寂 | 莉莉丝的魂石
+      'taint_11_2': 595, // 堕化莉莉丝 (Tainted Lilith) | 精神错乱 | 格罗
+      'taint_11_3': 571, // 堕化莉莉丝 (Tainted Lilith) | 母亲 | 领养协议书
+      'taint_11_4': 502, // 堕化莉莉丝 (Tainted Lilith) | 祸兽 | 作孽双子
+      'taint_12_0': 630, // 堕化店主 (Tainted Keeper) | 头目/死寂 | 店主的魂石
+      'taint_12_1': 572, // 堕化店主 (Tainted Keeper) | 以撒/撒旦/???/羔羊 | 店主的协议
+      'taint_12_3': 536, // 堕化店主 (Tainted Keeper) | 困难贪婪 | 倒吊人？卡牌
+      'taint_13_0': 597, // 堕化亚玻伦 (Tainted Apollyon) | 精神错乱 | 无底坑
+      'taint_13_1': 631, // 堕化亚玻伦 (Tainted Apollyon) | 头目/死寂 | 亚玻伦的魂石
+      'taint_13_2': 504, // 堕化亚玻伦 (Tainted Apollyon) | 祸兽 | 回声室
+      'taint_13_3': 540, // 堕化亚玻伦 (Tainted Apollyon) | 困难贪婪 | 塔？卡牌
+      'taint_14_0': 632, // 堕化遗骸 (Tainted Forgotten) | 头目/死寂 | 遗骸的魂石
+      'taint_14_1': 577, // 堕化遗骸 (Tainted Forgotten) | 母亲 | 空壳心
+      'taint_14_2': 505, // 堕化遗骸 (Tainted Forgotten) | 祸兽 | 以撒的坟墓
+      'taint_15_1': 599, // 堕化伯大尼 (Tainted Bethany) | 母亲 | 所罗门魔典
+      'taint_15_2': 529, // 堕化伯大尼 (Tainted Bethany) | 困难贪婪 | 教皇？卡牌
+      'taint_16_1': 581, // 堕化雅各 (Tainted Jacob) | 母亲 | 复得游魂
+      'taint_16_2': 507, // 堕化雅各 (Tainted Jacob) | 祸兽 | 小以扫
+      'taint_16_3': 542, // 堕化雅各 (Tainted Jacob) | 困难贪婪 | 太阳与月亮卡牌
+      'taint_8_4': 543, // Tainted Lazarus | Hard Greed | Judgement card
+    };
+
+    // 角色完结印花：charIndex 0-16=普通角色，17-33=堕化角色（与本工具 norm_X_Y / taint_X_Y 的 X 一致）
+    function getMarksForChar(data, sectionOffsets, charIndex) {
+      const marks = new Array(12).fill(0);
+      let offset;
+      if (charIndex === 14) { // 遗骸 The Forgotten，存储结构特殊
+        offset = sectionOffsets[1] + 0x32C;
+        for (let i = 0; i < 12; i++) {
+          marks[i] = data[offset + i * 4];
+          if (i === 8) offset += 0x4;
+          if (i === 9) offset += 0x37C;
+          if (i === 10) offset += 0x84;
+        }
+      } else if (charIndex > 14) { // 忏悔新增角色 + 全部堕化角色
+        offset = sectionOffsets[1] + 0x31C;
+        for (let i = 0; i < 12; i++) {
+          marks[i] = data[offset + charIndex * 4 + i * 19 * 4];
+          if (i === 8) offset += 0x4C;
+          if (i === 9 || i === 10) offset += 0x3C;
+        }
+      } else { // 基础表形态角色
+        offset = sectionOffsets[1] + 0x6C;
+        for (let i = 0; i < 12; i++) {
+          marks[i] = data[offset + charIndex * 4 + i * 14 * 4];
+          if (i === 5) offset += 0x14;
+          if (i === 8) offset += 0x3C;
+          if (i === 9) offset += 0x3B0;
+          if (i === 10) offset += 0x50;
+        }
+      }
+      return marks;
+    }
+
+    // condition 文字 -> 印花标记的对应表（跟你确认过的版本）
+    // 返回 true/false 表示达成与否；返回 null 表示未识别的条件文字，跳过不动
+    function evaluateCondition(marks, condition) {
+      // 位置对照表来自两个独立来源交叉验证：亚玻伦的已知进度反推 + 自己拿 Eden 实测 diff，
+      // 又跟 Demorck/Isaac-save-manager 的 Marks 枚举完全吻合，可信度较高。
+      // 「困难贪婪」「完成所有困难模式」不在这里判定：Marks 数值不区分难度（以撒的数据
+      // 反证过这点），已改为在 handleSaveImport 里用 ACHIEVEMENT_ID_BY_ITEM 直接查成就
+      // 位图（该道具本身就是困难模式限定解锁物，成就点亮=打过困难）。这两个 case 仍保留
+      // 返回 null，只是兜底，正常不会走到。
+      switch (condition) {
+        case '困难妈心': return marks[MARK.HEART] >= 2;
+        case '以撒': return marks[MARK.ISAAC] >= 1;
+        case '撒旦': return marks[MARK.SATAN] >= 1;
+        case '头目车轮战': return marks[MARK.BOSSRUSH] >= 1;
+        case '???': return marks[MARK.CHEST] >= 1;
+        case '羔羊': return marks[MARK.DARKROOM] >= 1;
+        case '超级撒旦': return marks[MARK.MEGASATAN] >= 1;
+        case '死寂': return marks[MARK.HUSH] >= 1;
+        case '普通贪婪': return marks[MARK.GREED] >= 1;
+        case '精神错乱': return marks[MARK.DELIRIUM] >= 1;
+        case '母亲': return marks[MARK.MOTHER] >= 1;
+        case '祸兽': return marks[MARK.BEAST] >= 1;
+        case '头目/死寂': return marks[MARK.BOSSRUSH] >= 1 || marks[MARK.HUSH] >= 1;
+        case '以撒/撒旦/???/羔羊':
+          // 需要四项全部完成，不是任一
+          return marks[MARK.ISAAC] >= 1 && marks[MARK.SATAN] >= 1 && marks[MARK.CHEST] >= 1 && marks[MARK.DARKROOM] >= 1;
+        case '困难贪婪':
+        case '完成所有困难模式':
+          return null; // 难度区分暂时无法可靠判定，跳过不动
+        default:
+          return null;
+      }
+    }
+
+    // 统一导入入口：自动判断是存档 (.dat) 还是进度备份 (.json)，分别处理
+    window.importAny = function(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function(e) {
-        try {
-          const data = JSON.parse(e.target.result);
-          const incoming = data && typeof data === 'object' && data.progress ? data.progress : data;
-          if (!incoming || typeof incoming !== 'object') throw new Error('格式不对');
-          if (!confirm('导入将覆盖当前所有勾选进度，确认继续吗？')) {
-            event.target.value = '';
-            return;
-          }
-          savedProgress = incoming;
-          saveProgress();
-          renderList();
-          alert('导入成功！');
-        } catch (err) {
-          alert('导入失败：文件内容不是有效的进度文件。');
-        } finally {
-          event.target.value = '';
+        const buf = e.target.result;
+        const bytes = new Uint8Array(buf.slice(0, SAVE_HEADER.length));
+        let isSave = true;
+        for (let i = 0; i < SAVE_HEADER.length; i++) {
+          if (bytes[i] !== SAVE_HEADER[i]) { isSave = false; break; }
         }
+        if (isSave) {
+          handleSaveImport(buf);
+        } else {
+          handleJsonImport(buf);
+        }
+        event.target.value = '';
       };
-      reader.readAsText(file);
+      reader.onerror = function() {
+        alert('文件读取失败: ' + reader.error);
+        event.target.value = '';
+      };
+      reader.readAsArrayBuffer(file);
     };
+
+    function handleSaveImport(buf) {
+      const res = readSaveFile(buf);
+      if (!res.valid) {
+        alert(res.error);
+        return;
+      }
+      const challenges = getChallenges(res.data, res.sectionOffsets);
+      if (!confirm(`检测到以撒存档文件，识别到已完成 ${challenges.size} / 45 个挑战。\n将据此覆盖「挑战关卡」以及「普通/堕化角色」分组的勾选状态，确认继续吗？`)) {
+        return;
+      }
+
+      snapshotBeforeImport(); // 覆盖前自动留一份，可撤销
+      // 挑战：id 严格一一对应，可靠
+      for (let id = 1; id <= 45; id++) {
+        savedProgress['chal_' + id] = challenges.has(id);
+      }
+
+      // 角色完结印花：按已确认的条件文字对照表判定，未验证的条件（困难妈心/困难贪婪）跳过不动
+      let updated = 0;
+      const skippedConditions = new Set();
+      let megaBlastCount = 0;
+      let megaMushCount = 0;
+      const groups = [
+        { key: 'normal', baseCharIndex: 0 },
+        { key: 'tainted', baseCharIndex: 17 },
+      ];
+      groups.forEach(function (g) {
+        database[g.key].forEach(function (charData, i) {
+          const marks = getMarksForChar(res.data, res.sectionOffsets, g.baseCharIndex + i);
+          if (g.key === 'normal') {
+            if (marks[MARK.MEGASATAN] >= 1) megaBlastCount++;
+            if (hasAllHardMarks(marks)) megaMushCount++;
+          }
+          charData.items.forEach(function (item) {
+            // 困难贪婪 / 完成所有困难模式：查该道具自己的成就位，不看 Marks
+            if (ACHIEVEMENT_ID_BY_ITEM.hasOwnProperty(item.id)) {
+              savedProgress[item.id] = isAchievementUnlocked(res.data, res.sectionOffsets, ACHIEVEMENT_ID_BY_ITEM[item.id]);
+              updated++;
+              return;
+            }
+            const result = evaluateCondition(marks, item.condition);
+            if (result === null) {
+              skippedConditions.add(item.condition);
+              return;
+            }
+            savedProgress[item.id] = result;
+            updated++;
+          });
+        });
+      });
+      specialProgress = { megaBlast: megaBlastCount, megaMush: megaMushCount };
+      saveSpecialProgress();
+      renderSpecialProgress();
+
+      saveProgress();
+      renderList();
+
+      let msg = `导入完成：挑战 ${challenges.size}/45，角色进度更新 ${updated} 条。\n超级喷射进度 ${megaBlastCount}/17，超级蘑菇进度 ${megaMushCount}/17。`;
+      if (skippedConditions.size) {
+        msg += `\n以下条件暂不支持自动识别，未做改动：${Array.from(skippedConditions).join('、')}`;
+      }
+      alert(msg);
+    }
+
+    // 只保留数据库里存在的条目 id，且值统一成布尔；不是合法进度对象则返回 null
+    function sanitizeProgress(obj) {
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+      const out = {};
+      let known = 0;
+      Object.keys(database).forEach(function (g) {
+        database[g].forEach(function (c) {
+          c.items.forEach(function (item) {
+            if (Object.prototype.hasOwnProperty.call(obj, item.id)) {
+              out[item.id] = !!obj[item.id];
+              known++;
+            }
+          });
+        });
+      });
+      return { progress: out, known: known };
+    }
+
+    function handleJsonImport(buf) {
+      let result = null;
+      let fromOurExport = false;
+      try {
+        const data = JSON.parse(new TextDecoder('utf-8').decode(buf));
+        fromOurExport = !!(data && data.app === 'isaac_repentance_checklist');
+        result = sanitizeProgress(data && typeof data === 'object' && data.progress ? data.progress : data);
+      } catch (err) { result = null; }
+      if (!result || (result.known === 0 && !fromOurExport)) {
+        alert('导入失败：文件内容不是有效的进度文件（.dat 存档或本工具导出的 .json 备份）。你的现有进度没有被改动。');
+        return;
+      }
+      if (!confirm('导入将覆盖当前所有勾选进度（覆盖前会自动保留一份，可用底部“撤销上次导入”恢复），确认继续吗？')) return;
+      snapshotBeforeImport();
+      savedProgress = result.progress;
+      saveProgress();
+      renderList();
+      alert('导入成功！');
+    }
 
     window.clearAllProgress = function() {
       const clearLabelMap = {
@@ -1254,7 +1763,9 @@
     window.onload = function() {
       loadProgress();
       renderList();
-      checkAndShowSplash(); // 新增：数据加载渲染后独立执行检测
+      renderSpecialProgress();
+      checkAndShowSplash(); // 数据加载渲染后独立执行检测
+      updateUndoBtn();
     };
   })();
 </script>
